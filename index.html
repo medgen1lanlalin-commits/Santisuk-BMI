@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kuromi BMI Calculator</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Kanit:wght@300;400;600&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --kuromi-black: #2d2d2d;
+            --kuromi-purple: #9d81ba;
+            --kuromi-pink: #ff85a1;
+            --kuromi-bg: #f8f0ff;
+        }
+
+        body {
+            font-family: 'Kanit', sans-serif;
+            background-color: var(--kuromi-bg);
+            background-image: radial-gradient(var(--kuromi-purple) 0.5px, transparent 0.5px);
+            background-size: 24px 24px;
+            min-height: 100vh;
+        }
+
+        .kuromi-card {
+            background: white;
+            border: 4px solid var(--kuromi-black);
+            border-radius: 40px;
+            box-shadow: 10px 10px 0px var(--kuromi-purple);
+            position: relative;
+        }
+
+        .kuromi-ears {
+            position: absolute;
+            top: -25px;
+            left: 50%;
+            transform: translateX(-50%);
+            display: flex;
+            gap: 100px;
+            z-index: 10;
+        }
+
+        .ear {
+            width: 50px;
+            height: 50px;
+            background: var(--kuromi-black);
+            border-radius: 50% 50% 0 0;
+            transform: rotate(-15deg);
+        }
+
+        .ear-right {
+            transform: rotate(15deg);
+        }
+
+        .skull-tag {
+            background: var(--kuromi-black);
+            color: var(--kuromi-pink);
+            padding: 5px 15px;
+            border-radius: 20px;
+            font-size: 1.5rem;
+            margin-top: -20px;
+            display: inline-block;
+        }
+
+        .gender-btn {
+            border: 2px solid var(--kuromi-purple);
+            background: #fff;
+            transition: all 0.2s;
+        }
+
+        .gender-btn.active {
+            background: var(--kuromi-black);
+            color: white;
+            border-color: var(--kuromi-black);
+            transform: translateY(-2px);
+            box-shadow: 4px 4px 0px var(--kuromi-pink);
+        }
+
+        .custom-input {
+            border: 2px solid var(--kuromi-purple);
+            border-radius: 15px;
+            transition: all 0.2s;
+        }
+
+        .custom-input:focus {
+            outline: none;
+            border-color: var(--kuromi-black);
+            box-shadow: 0 0 0 3px rgba(157, 129, 186, 0.2);
+        }
+
+        .calc-button {
+            background: var(--kuromi-black);
+            color: white;
+            transition: all 0.2s;
+        }
+
+        .calc-button:hover {
+            background: var(--kuromi-pink);
+            transform: scale(1.02);
+        }
+
+        .result-box {
+            display: none;
+            animation: popIn 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            border: 3px dashed var(--kuromi-black);
+        }
+
+        @keyframes popIn {
+            0% { transform: scale(0.8); opacity: 0; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+    </style>
+</head>
+<body class="flex items-center justify-center p-6">
+
+    <div class="relative w-full max-w-md mt-10">
+        <!-- Kuromi Ears -->
+        <div class="kuromi-ears">
+            <div class="ear"></div>
+            <div class="ear ear-right"></div>
+        </div>
+
+        <div class="kuromi-card p-8 pt-10 text-center">
+            <div class="skull-tag">💀</div>
+            <h1 class="text-2xl font-black text-gray-800 mt-4 mb-2 uppercase tracking-widest">Kuromi Check!</h1>
+            <p class="text-purple-500 text-xs mb-8 italic">สุขภาพดีแบบตัวมารดา!</p>
+
+            <!-- Gender Select -->
+            <div class="mb-6">
+                <label class="block text-gray-700 text-sm font-semibold mb-3 text-left ml-2">เพศของเจ้าตัวแสบ:</label>
+                <div class="flex gap-4">
+                    <button onclick="setGender('male')" id="maleBtn" class="gender-btn flex-1 p-3 rounded-2xl active">
+                        <span class="text-2xl block">😈</span>
+                        <span class="text-xs font-bold">MALE</span>
+                    </button>
+                    <button onclick="setGender('female')" id="femaleBtn" class="gender-btn flex-1 p-3 rounded-2xl">
+                        <span class="text-2xl block">🖤</span>
+                        <span class="text-xs font-bold">FEMALE</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Inputs -->
+            <div class="space-y-4 text-left">
+                <div>
+                    <label class="block text-gray-600 text-sm font-semibold mb-1 ml-2">น้ำหนัก (กิโลกรัม)</label>
+                    <input type="number" id="weight" step="0.1" placeholder="0.0" class="custom-input w-full p-4 text-center text-lg">
+                </div>
+                <div>
+                    <label class="block text-gray-600 text-sm font-semibold mb-1 ml-2">ส่วนสูง (เซนติเมตร)</label>
+                    <input type="number" id="height" step="0.1" placeholder="0.0" class="custom-input w-full p-4 text-center text-lg">
+                </div>
+                <button onclick="calculateBMI()" class="calc-button w-full py-4 rounded-2xl font-bold text-lg shadow-lg mt-4 uppercase">
+                    คำนวณเดี๋ยวนี้! ✨
+                </button>
+            </div>
+
+            <!-- Result -->
+            <div id="resultArea" class="result-box mt-8 p-6 rounded-3xl bg-pink-50">
+                <p class="text-gray-500 text-xs font-bold uppercase mb-1">Your BMI is</p>
+                <h2 id="bmiVal" class="text-5xl font-black text-gray-800 mb-2">0.0</h2>
+                <div id="bmiLabel" class="inline-block px-4 py-1 rounded-full bg-black text-white text-xs font-bold mb-4">
+                    -
+                </div>
+                <p id="bmiAdvice" class="text-gray-600 text-sm leading-relaxed"></p>
+                <div class="mt-4 text-2xl">⚡💀⚡</div>
+            </div>
+
+            <p class="mt-8 text-[10px] text-gray-400 uppercase tracking-tighter">Stay mischievous but stay healthy.</p>
+        </div>
+    </div>
+
+    <script>
+        let selectedGender = 'male';
+
+        function setGender(gender) {
+            selectedGender = gender;
+            document.getElementById('maleBtn').classList.remove('active');
+            document.getElementById('femaleBtn').classList.remove('active');
+            
+            if (gender === 'male') {
+                document.getElementById('maleBtn').classList.add('active');
+            } else {
+                document.getElementById('femaleBtn').classList.add('active');
+            }
+        }
+
+        function calculateBMI() {
+            const weight = parseFloat(document.getElementById('weight').value);
+            const heightCm = parseFloat(document.getElementById('height').value);
+            const resultArea = document.getElementById('resultArea');
+
+            if (!weight || !heightCm || weight <= 0 || heightCm <= 0) {
+                alert("เฮ้! กรอกข้อมูลให้ครบก่อนสิยัยบ๊อง 💀");
+                return;
+            }
+
+            const heightM = heightCm / 100;
+            const bmi = (weight / (heightM * heightM)).toFixed(1);
+
+            document.getElementById('bmiVal').innerText = bmi;
+            resultArea.style.display = 'block';
+
+            let label = "";
+            let advice = "";
+            let color = "#2d2d2d";
+
+            if (bmi < 18.5) {
+                label = "ผอมเกินไปแล้ว!";
+                advice = selectedGender === 'male' ? "นายน่ะตัวบางเกินไปแล้วนะ ไปหาอะไรอร่อยๆ กินเพิ่มหน่อยสิ!" : "สาวน้อย ตัวเล็กเป็นมดเลยนะ ระวังลมพัดปลิวล่ะ กินเยอะๆ หน่อย!";
+                color = "#9d81ba";
+            } else if (bmi <= 22.9) {
+                label = "หุ่นดีเป๊ะเว่อร์!";
+                advice = "ว้าว! สมดุลสุดๆ รักษาหุ่นแบบนี้ไว้ให้ดีล่ะ เจ้าตัวแสบ!";
+                color = "#66bb6a";
+            } else if (bmi <= 24.9) {
+                label = "เริ่มจะอวบแล้วนะ";
+                advice = "ระวังหน่อยนะ เริ่มมีพุงกะทิโผล่มาทักทายฉันแล้วหรือเปล่า?";
+                color = "#ffa726";
+            } else if (bmi <= 29.9) {
+                label = "อ้วนระดับ 1";
+                advice = "เพลาๆ ขนมหวานลงบ้างนะ ไม่อย่างนั้นจะวิ่งตามฉันไม่ทันนะ!";
+                color = "#f06292";
+            } else {
+                label = "อ้วนมากนะเจ้ามนุษย์!";
+                advice = "โอ้โห! นี่มันเกินไปแล้วนะ เพื่อสุขภาพของเธอเอง เริ่มลดน้ำหนักได้แล้ว!";
+                color = "#ff1744";
+            }
+
+            const labelEl = document.getElementById('bmiLabel');
+            labelEl.innerText = label;
+            labelEl.style.backgroundColor = color;
+            document.getElementById('bmiAdvice').innerText = advice;
+
+            resultArea.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        }
+    </script>
+</body>
+</html>
